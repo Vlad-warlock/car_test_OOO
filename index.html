@@ -571,6 +571,129 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
   border-radius: 3px;
 }
 
+/* ================= REMOTE LESSON EXTRAS (A/B, VIDEO, CODE) ================= */
+.step-flow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0 0;
+}
+@media (max-width: 760px) { .step-flow { grid-template-columns: 1fr; } }
+.step-card {
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+.step-num {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.ab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 740px) { .ab-grid { grid-template-columns: 1fr; } }
+.ab-option {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease), border-color 0.18s, box-shadow 0.18s;
+}
+.ab-option:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.ab-option.ok { border-color: var(--ok); background: var(--ok-soft); }
+.ab-option.err { border-color: var(--err); background: var(--err-soft); animation: shakeX 0.35s; }
+.ab-mock {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.video-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) { .video-layout { grid-template-columns: 1fr; } }
+.video-frame-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #14161b;
+}
+.video-frame-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.discuss-item {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  margin-bottom: 8px;
+  font-size: 13.5px;
+}
+.discuss-ans {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-strong);
+  color: var(--ok);
+  font-weight: 600;
+  display: none;
+}
+.discuss-item.open .discuss-ans { display: block; }
+
+.code-editor {
+  background: #16181f;
+  color: #e6ebf5;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  line-height: 1.75;
+  margin-bottom: 12px;
+}
+.code-slot {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 4px;
+  border: 1px dashed #68738a;
+  color: #93a0b8;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.code-slot.filled {
+  border-style: solid;
+  border-color: #2fb873;
+  background: rgba(47, 184, 115, 0.18);
+  color: #7df0b4;
+}
+.code-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .btn-primary {
   padding: 10px 18px;
   border-radius: var(--radius);
@@ -1231,7 +1354,21 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
             Тег <code>&lt;title&gt;</code> (до 65 симв.) і <code>description</code> формують картку в Google, а <code>og:image</code> — прев’ю з фото в Telegram.
           </div>
         </div>
+        <div style="padding:0 16px 14px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px">Як Google знаходить твій автосайт (3 кроки робота):</div>
+          <div class="step-flow">
+            <div class="step-card"><span class="step-num">Крок 1</span><div><strong>Сканування:</strong> робот Google заходить на сторінку й перевіряє, чи немає помилок 404.</div></div>
+            <div class="step-card"><span class="step-num">Крок 2</span><div><strong>Читання тегів:</strong> бере <code>&lt;title&gt;</code>, <code>&lt;h1&gt;</code> і підписи <code>alt</code> біля фото авто.</div></div>
+            <div class="step-card"><span class="step-num">Крок 3</span><div><strong>Видача:</strong> показує твій сайт тим, хто шукає «тюнінг авто» або «детейлінг».</div></div>
+          </div>
+        </div>
       </details>
+
+      <div class="card">
+        <h2>Розминка вголос · Гра «А чи Б? Обери кращий автосайт»</h2>
+        <p class="card-lead">Учень дивиться на екран і називає варіант «А» або «Б» та пояснює чому — вчитель клікає для перевірки.</p>
+        <div id="abContainer"></div>
+      </div>
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
@@ -1268,6 +1405,33 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
           </div>
         </div>
       </details>
+
+      <div class="card">
+        <h2>Відео-пауза · Що таке SEO та базова оптимізація сайту</h2>
+        <p class="card-lead">Подивіться разом коротке відео українською (можна зупиняти на ключових моментах), а потім обговоріть 2 запитання справа.</p>
+        <div class="video-layout">
+          <div>
+            <div class="video-frame-wrap">
+              <iframe src="https://www.youtube.com/embed/Yi9fiWc33tg?rel=0" title="Що таке SEO та елементи базової оптимізації сайту" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12.5px">
+              <a href="https://www.youtube.com/watch?v=Yi9fiWc33tg" target="_blank" rel="noopener" class="ctrl-btn" style="text-decoration:none">Відкрити відео на YouTube</a>
+              <a href="https://www.youtube.com/watch?v=-KHnC_ineGI" target="_blank" rel="noopener" class="ctrl-btn" style="text-decoration:none">Запасне відео (урок 10 кл., С. Лутай)</a>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px">Питання після відео (клікни, щоб показати відповідь):</div>
+            <div class="discuss-item" role="button" tabindex="0">
+              <strong>1. Навіщо автостудії SEO, якщо сайт уже гарний?</strong>
+              <div class="discuss-ans">Щоб люди реально знаходили сайт у Google безкоштовно, а не тільки за прямим посиланням.</div>
+            </div>
+            <div class="discuss-item" role="button" tabindex="0">
+              <strong>2. Які 3 речі на сторінці найперше читає пошуковик?</strong>
+              <div class="discuss-ans">Заголовок &lt;title&gt;, головний заголовок &lt;h1&gt; та текстові описи alt біля зображень.</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="card">
         <h2>Практична робота №6: Техогляд сайту IGNITE CUSTOMS</h2>
@@ -1354,6 +1518,22 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
             <div class="bay-items" id="bayItems-promo"></div>
           </button>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Розмовна вправа · Збери 4 рядки коду автосайту</h2>
+        <p class="card-lead">Учень каже вголос, який HTML-тег куди підходить — вчитель натискає кнопку внизу, і код збирається.</p>
+        <div class="code-editor">
+          &lt;head&gt;<br>
+          &nbsp;&nbsp;<span class="code-slot" id="slot-c1"></span><br>
+          &nbsp;&nbsp;<span class="code-slot" id="slot-c2"></span><br>
+          &lt;/head&gt;<br>
+          &lt;body&gt;<br>
+          &nbsp;&nbsp;<span class="code-slot" id="slot-c3"></span><br>
+          &nbsp;&nbsp;<span class="code-slot" id="slot-c4"></span><br>
+          &lt;/body&gt;
+        </div>
+        <div class="code-bank" id="codeBank"></div>
       </div>
 
       <div class="card">
@@ -1480,6 +1660,15 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
           <div id="wheelQuestionBox" class="card" style="margin:0;background:var(--surface-alt)">
             Натисни «Крутити колесо», щоб отримати запитання з тем 10 класу.
           </div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h2>План міні-захисту проєкту (3 питання для учня вголос)</h2>
+        <div class="step-flow">
+          <div class="step-card"><span class="step-num">1. Ідея</span><div>Як називається твоя автостудія і кому вона буде корисною?</div></div>
+          <div class="step-card"><span class="step-num">2. 3D і Дизайн</span><div>Який колір та тюнінг ти обрав на 3D-спорткарі й які 3 авто додав у галерею?</div></div>
+          <div class="step-card"><span class="step-num">3. Просування</span><div>Як клієнти знайдуть твій сайт у Google та Telegram?</div></div>
         </div>
       </div>
 
@@ -2416,6 +2605,96 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     }
   ];
 
+  const AB_ROUNDS = [
+    {
+      title: 'Раунд 1 з 3 · Контраст і читабельність',
+      ask: 'Учень дивиться на екран і обирає: який блок легше прочитати на автосайті?',
+      aLabel: 'Варіант А',
+      aMock: '<div style="background:#f5f5f5;color:#bcbcbc;padding:10px;border-radius:4px"><strong>Тюнінг Mustang GT</strong><br>Світло-сірий текст на світлому фоні (1.7:1)</div>',
+      bLabel: 'Варіант Б',
+      bMock: '<div style="background:#16171a;color:#ffffff;padding:10px;border-radius:4px"><strong>Тюнінг Mustang GT</strong><br>Чіткий білий текст на графітовому фоні (16:1)</div>',
+      correct: 'b',
+      explain: 'Правильно: Варіант Б. Контраст вище 4.5:1 (стандарт WCAG) — очі не втомлюються, і Google оцінює такий сайт вище.'
+    },
+    {
+      title: 'Раунд 2 з 3 · Назва файлу фото для GitHub Pages',
+      ask: 'Який запис картинки <img> гарантовано відкриється без помилки 404?',
+      aLabel: 'Варіант А',
+      aMock: '<code>&lt;img src="mustang-gt.jpg" alt="Спорткар Mustang GT"&gt;</code>',
+      bLabel: 'Варіант Б',
+      bMock: '<code>&lt;img src="Моє фото авто (1).jpg"&gt;</code>',
+      correct: 'a',
+      explain: 'Правильно: Варіант А. Назва латиницею без пробілів не дає 404, а атрибут alt підказує Google, що на фото.'
+    },
+    {
+      title: 'Раунд 3 з 3 · Заголовок <title> у видачі Google',
+      ask: 'Який заголовок приведе більше клієнтів із пошуку?',
+      aLabel: 'Варіант А',
+      aMock: '<span style="color:#1a0dab;font-weight:700">index.html — Нова сторінка 1</span>',
+      bLabel: 'Варіант Б',
+      bMock: '<span style="color:#1a0dab;font-weight:700">IGNITE CUSTOMS — Тюнінг авто та детейлінг</span>',
+      correct: 'b',
+      explain: 'Правильно: Варіант Б. Чітка назва студії + ключові слова «тюнінг авто» одразу пояснюють людині й Google, про що сайт.'
+    }
+  ];
+
+  const CODE_PUZZLE = [
+    { slot: 'c1', label: '<title>IGNITE CUSTOMS — Тюнінг авто</title>', hint: 'Заголовок вкладки та Google' },
+    { slot: 'c2', label: '<meta name="description" content="Тюнінг і 3D-підбір кольору">', hint: 'Короткий опис під заголовком у пошуку' },
+    { slot: 'c3', label: '<h1>Автостудія IGNITE CUSTOMS</h1>', hint: 'Головний заголовок сторінки' },
+    { slot: 'c4', label: '<img src="mustang-gt.jpg" alt="Mustang GT">', hint: 'Фото авто без 404 + alt' }
+  ];
+
+  let abIdx = 0;
+  let codeDone = {};
+
+  function renderAB() {
+    const r = AB_ROUNDS[abIdx];
+    const box = document.getElementById('abContainer');
+    if (!box || !r) return;
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <strong>${escapeHtml(r.title)}</strong>
+        <span style="font-size:13px;color:var(--ink-muted)">${escapeHtml(r.ask)}</span>
+      </div>
+      <div class="ab-grid">
+        <button type="button" class="ab-option" data-ab="a">
+          <strong>${escapeHtml(r.aLabel)}</strong>
+          <div class="ab-mock">${r.aMock}</div>
+        </button>
+        <button type="button" class="ab-option" data-ab="b">
+          <strong>${escapeHtml(r.bLabel)}</strong>
+          <div class="ab-mock">${r.bMock}</div>
+        </button>
+      </div>
+      <div id="abFeedback" style="margin-top:10px;font-size:13.5px;font-weight:600;min-height:22px"></div>
+    `;
+  }
+
+  function renderCodePuzzle() {
+    const bank = document.getElementById('codeBank');
+    if (!bank) return;
+    CODE_PUZZLE.forEach(item => {
+      const el = document.getElementById(`slot-${item.slot}`);
+      if (!el) return;
+      if (codeDone[item.slot]) {
+        el.textContent = item.label;
+        el.classList.add('filled');
+      } else {
+        el.textContent = `[ Обери тег: ${item.hint} ]`;
+        el.classList.remove('filled');
+      }
+    });
+    const remaining = CODE_PUZZLE.filter(i => !codeDone[i.slot]);
+    if (remaining.length === 0) {
+      bank.innerHTML = '<span style="color:var(--ok);font-weight:700">Код автосайту зібрано правильно!</span>';
+    } else {
+      bank.innerHTML = shuffle(remaining).map(i =>
+        `<button type="button" class="btn-secondary" data-code="${i.slot}" style="font-family:var(--font-mono);font-size:12px">${escapeHtml(i.label)}</button>`
+      ).join('');
+    }
+  }
+
   const WHEEL_QUESTIONS = [
     { label: 'HTML-форми', q: 'Який тег створює поле введення імені у формі запису на тюнінг?', opts: ['<input type="text">', '<img>', '<style>'], ans: 0 },
     { label: 'CSS-сітка',  q: 'Яка властивість CSS вирівнює картки авто в акуратні колонки?', opts: ['display: grid', 'font-weight: bold', 'color: red'], ans: 0 },
@@ -3310,11 +3589,58 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
 
     // Initial renders
     renderMatch();
+    renderAB();
+    renderCodePuzzle();
     renderAudit();
     renderSort();
     renderMyths();
     renderBuilder();
     drawWheel();
+
+    // A/B Remote Design Game
+    const abBox = document.getElementById('abContainer');
+    if (abBox) {
+      abBox.addEventListener('click', e => {
+        const btn = e.target.closest('.ab-option');
+        if (!btn) return;
+        const r = AB_ROUNDS[abIdx];
+        const fb = document.getElementById('abFeedback');
+        if (btn.dataset.ab === r.correct) {
+          btn.classList.add('ok');
+          sfx.ok();
+          fb.style.color = 'var(--ok)';
+          fb.innerHTML = `${escapeHtml(r.explain)} ${abIdx < AB_ROUNDS.length - 1 ? '<button type="button" class="ctrl-btn" id="abNextBtn" style="margin-left:8px">Наступний раунд</button>' : '<span style="margin-left:8px">Усі 3 раунди пройдено!</span>'}`;
+          const nextBtn = document.getElementById('abNextBtn');
+          if (nextBtn) nextBtn.onclick = () => { abIdx++; renderAB(); sfx.click(); };
+        } else {
+          btn.classList.add('err');
+          sfx.err();
+          fb.style.color = 'var(--err)';
+          fb.textContent = 'Спробуй інший варіант — зверни увагу на правило з теорії вище.';
+          setTimeout(() => btn.classList.remove('err'), 380);
+        }
+      });
+    }
+
+    // Code Puzzle click handler
+    const cBank = document.getElementById('codeBank');
+    if (cBank) {
+      cBank.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-code]');
+        if (!btn) return;
+        codeDone[btn.dataset.code] = true;
+        sfx.ok();
+        renderCodePuzzle();
+      });
+    }
+
+    // Discussion reveal buttons
+    document.querySelectorAll('.discuss-item').forEach(item => {
+      item.addEventListener('click', () => {
+        item.classList.toggle('open');
+        sfx.click();
+      });
+    });
     document.getElementById('wheelScoreNote').textContent = `Правильних відповідей: ${state.wheelSolved.length} / 4 (мінімум для диплома)`;
     document.getElementById('btnNight').textContent = state.nightMode ? 'День у студії' : 'Ніч у гаражі';
     document.getElementById('btnSound').textContent = state.sound ? 'Звук: увімк.' : 'Звук: вимк.';
