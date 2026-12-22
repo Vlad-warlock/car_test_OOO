@@ -504,6 +504,73 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
 }
 .card-lead { margin: 0 0 14px; color: var(--ink-muted); font-size: 14px; }
 
+/* ================= MINI-THEORY BLOCKS ================= */
+.theory-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.theory-box summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  background: var(--surface-alt);
+  user-select: none;
+}
+.theory-box summary::-webkit-details-marker { display: none; }
+.theory-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  margin-right: 8px;
+}
+.theory-toggle-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.theory-grid {
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  border-top: 1px solid var(--border);
+}
+.theory-item {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+}
+.theory-item strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.theory-item code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: #e9e8e2;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
 .btn-primary {
   padding: 10px 18px;
   border-radius: var(--radius);
@@ -1141,9 +1208,34 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
         </div>
       </div>
 
+      <details class="theory-box" open>
+        <summary>
+          <span><span class="theory-pill">Теорія · 30 сек</span>З чого складається якісний автосайт</span>
+          <span class="theory-toggle-hint">Згорнути / Розгорнути</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-item">
+            <strong>Структура й меню</strong>
+            На головній один заголовок <code>&lt;h1&gt;</code> і просте меню з 3–5 пунктів. Адаптив <code>@media</code> підлаштовує сторінку під телефон.
+          </div>
+          <div class="theory-item">
+            <strong>Контраст WCAG &ge; 4.5:1</strong>
+            Текст має чітко виділятися на фоні, щоб очі не втомлювались ні вдень, ні ввечері.
+          </div>
+          <div class="theory-item">
+            <strong>Фото без помилки 404</strong>
+            Файли називаємо латиницею без пробілів (<code>mustang.jpg</code>) і додаємо <code>alt</code> для пошуку Google.
+          </div>
+          <div class="theory-item">
+            <strong>Вигляд у Google і Telegram</strong>
+            Тег <code>&lt;title&gt;</code> (до 65 симв.) і <code>description</code> формують картку в Google, а <code>og:image</code> — прев’ю з фото в Telegram.
+          </div>
+        </div>
+      </details>
+
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-          <h2>Гра «Знайди пару»: деталі якісного автосайту</h2>
+          <h2>Практика · Гра «Знайди пару»: деталі якісного автосайту</h2>
           <span class="score-pill" id="matchCounter">0 / 8</span>
         </div>
         <p class="card-lead">З’єднай кожен термін зліва з його змістом справа. Після всіх 8 пар на 3D-машину ляже фарба металік, а в сайту з’явиться шапка.</p>
@@ -1156,6 +1248,27 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
 
     <!-- ================= TAB 2: PR 6 LIVE AUDIT ================= -->
     <section class="tab-panel" id="tab-audit">
+      <details class="theory-box" open>
+        <summary>
+          <span><span class="theory-pill">Теорія · ПР №6</span>Як роблять техогляд сайту перед запуском</span>
+          <span class="theory-toggle-hint">Згорнути / Розгорнути</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-item">
+            <strong>1. Зручність (ергономіка)</strong>
+            Людина за 3 секунди має зрозуміти, куди потрапила: є чіткий <code>H1</code>, меню навігації й помітна кнопка дії.
+          </div>
+          <div class="theory-item">
+            <strong>2. Технічна справність</strong>
+            Жодних битих картинок 404, назви файлів латиницею, кожне фото має опис <code>alt</code>, а контраст тексту не нижче 4.5:1.
+          </div>
+          <div class="theory-item">
+            <strong>3. Пошук і месенджери</strong>
+            Заповнені <code>&lt;title&gt;</code>, <code>&lt;meta description&gt;</code> та Open Graph, щоб посилання красиво виглядало в Google і Telegram.
+          </div>
+        </div>
+      </details>
+
       <div class="card">
         <h2>Практична робота №6: Техогляд сайту IGNITE CUSTOMS</h2>
         <p class="card-lead">У старій версії сайту є 6 помилок. Натисни на кожну зліва, щоб полагодити сайт, і подивись на результат у Google та Telegram. Усі 6 правок відкриють карбоновий капот і LED-фари на 3D-авто.</p>
@@ -1197,8 +1310,29 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
 
     <!-- ================= TAB 3: WORDWALL 2 & 3 ================= -->
     <section class="tab-panel" id="tab-sort">
+      <details class="theory-box" open>
+        <summary>
+          <span><span class="theory-pill">Теорія · 3 напрямки</span>Оцінка сайту, SEO та Просування — у чому різниця?</span>
+          <span class="theory-toggle-hint">Згорнути / Розгорнути</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-item">
+            <strong>Бокс 1 · Оцінка сайту</strong>
+            Перевірка самого сайту: чи зручно з телефона, чи працюють кнопки без 404, чи добрий контраст тексту.
+          </div>
+          <div class="theory-item">
+            <strong>Бокс 2 · SEO для Google</strong>
+            Налаштування всередині коду для пошукових систем: <code>&lt;title&gt;</code>, <code>alt</code> на фото, <code>sitemap.xml</code>.
+          </div>
+          <div class="theory-item">
+            <strong>Бокс 3 · Просування</strong>
+            Як привести людей на сайт ззовні: відео в Reels/TikTok, прев’ю в Telegram (Open Graph), QR-код на візитці.
+          </div>
+        </div>
+      </details>
+
       <div class="card">
-        <h2>Гра «Сортування по гаражах» (клавіші 1, 2, 3 або клік)</h2>
+        <h2>Практика · Гра «Сортування по гаражах» (клавіші 1, 2, 3 або клік)</h2>
         <p class="card-lead">Розподіли 9 дій по трьох боксах: Оцінка сайту, SEO для пошуку чи Просування. Разом із картками нижче це поставить 5-спицеві диски та GT-спойлер на 3D-машину.</p>
 
         <div class="sort-deck" id="sortDeck"></div>
@@ -1231,8 +1365,33 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
 
     <!-- ================= TAB 4: PROJECT BUILDER ================= -->
     <section class="tab-panel" id="tab-builder">
+      <details class="theory-box" open>
+        <summary>
+          <span><span class="theory-pill">Теорія · Проєкт</span>Що має бути на готовому сайті-візитівці (10 клас)</span>
+          <span class="theory-toggle-hint">Згорнути / Розгорнути</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-item">
+            <strong>Обкладинка (Hero)</strong>
+            Назва студії в <code>H1</code>, короткий опис послуг (від 15 символів) і головне фото авто у форматі 16:9.
+          </div>
+          <div class="theory-item">
+            <strong>Галерея проєктів</strong>
+            Щонайменше 3 реальні картки авто з короткими характеристиками та підписаними фото.
+          </div>
+          <div class="theory-item">
+            <strong>SEO-ліміти символів</strong>
+            <code>&lt;title&gt;</code> — від 10 до 65 символів, <code>meta description</code> — від 30 до 160 символів, щоб Google не обрізав текст.
+          </div>
+          <div class="theory-item">
+            <strong>Футер і захист</strong>
+            Контакти внизу сторінки + короткий захист: для кого сайт, які фішки додав і як його просуватимеш.
+          </div>
+        </div>
+      </details>
+
       <div class="card">
-        <h2>Мій автопроєкт (Тематична за чеклістом 10 класу)</h2>
+        <h2>Практика · Мій автопроєкт (Тематична за чеклістом 10 класу)</h2>
         <p class="card-lead">Налаштуй назву студії, вибери реальні фото спорткарів і заповни SEO-поля. Коли всі 8 пунктів стануть зеленими, 3D-авто отримає неонову підсвітку й гоночні смуги.</p>
 
         <div class="builder-grid">
@@ -1281,8 +1440,33 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
 
     <!-- ================= TAB 5: WHEEL + DIPLOMA ================= -->
     <section class="tab-panel" id="tab-final">
+      <details class="theory-box no-print" open>
+        <summary>
+          <span><span class="theory-pill">Шпаргалка · Підсумок</span>Коротке повторення семестру перед Колесом фортуни</span>
+          <span class="theory-toggle-hint">Згорнути / Розгорнути</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-item">
+            <strong>HTML і форми</strong>
+            Поля вводу створює <code>&lt;input type="text"&gt;</code>, а головний заголовок — <code>&lt;h1&gt;</code>.
+          </div>
+          <div class="theory-item">
+            <strong>CSS-сітка й адаптив</strong>
+            Картки в колонки ставить <code>display: grid</code>, а під телефон сторінку перебудовує <code>@media</code>.
+          </div>
+          <div class="theory-item">
+            <strong>Графіка, WCAG і SEO</strong>
+            Файли латиницею (<code>bugatti-gt.jpg</code>), контраст <code>4.5:1</code>, <code>&lt;title&gt;</code> для Google, <code>og:image</code> для Telegram.
+          </div>
+          <div class="theory-item">
+            <strong>База даних проєкту</strong>
+            У реальному проєкті IGNITE CUSTOMS заявки клієнтів зберігаються у базі <code>SQLite (bookings.db)</code>.
+          </div>
+        </div>
+      </details>
+
       <div class="card no-print">
-        <h2>Колесо фортуни: повторення курсу 10 класу</h2>
+        <h2>Практика · Колесо фортуни: повторення курсу 10 класу</h2>
         <p class="card-lead">Крути колесо і дай 4 правильні відповіді, щоб завершити збірку сайту та отримати повну оцінку.</p>
         <div class="wheel-layout">
           <div style="text-align:center">
