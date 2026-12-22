@@ -688,6 +688,16 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
   background: rgba(47, 184, 115, 0.18);
   color: #7df0b4;
 }
+.code-slot.active-slot {
+  border-color: #f59e0b;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+}
+.btn-secondary.wrong {
+  border-color: var(--err);
+  background: var(--err-soft);
+  animation: shakeX 0.36s;
+}
 .code-bank {
   display: flex;
   flex-wrap: wrap;
@@ -816,6 +826,30 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
   white-space: nowrap;
 }
 .fix-row.fixed .fix-badge { background: var(--ok); color: #fff; }
+.fix-choice-box {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fix-choice-btn {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+.fix-choice-btn:hover { border-color: var(--ink); background: var(--blue-soft); }
+.fix-choice-btn.wrong { border-color: var(--err); background: var(--err-soft); animation: shakeX 0.35s; }
 
 .audit-preview-box {
   border: 1px solid var(--border-strong);
@@ -923,7 +957,7 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
 /* ================= WORDWALL 3: 3D FLIP TRUE / MYTH ================= */
 .flip-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
 }
 @media (max-width: 780px) { .flip-grid { grid-template-columns: 1fr; } }
@@ -1538,7 +1572,7 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
       </div>
 
       <div class="card">
-        <h2>Бліц-картки «Правда чи Міф?» (переверни всі 3)</h2>
+        <h2>Бліц-картки «Правда чи Міф?» (переверни всі 4)</h2>
         <p class="card-lead">Обери правильний варіант, і картка плавно перевернеться з поясненням.</p>
         <div class="flip-grid" id="mythGrid"></div>
       </div>
@@ -1579,11 +1613,11 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
           <div>
             <div class="field-group">
               <label class="field-label" for="bSiteName"><span>Назва автостудії (H1)</span></label>
-              <input class="text-input" id="bSiteName" type="text" maxlength="50">
+              <input class="text-input" id="bSiteName" type="text" maxlength="50" placeholder="Наприклад: IGNITE CUSTOMS або TURBO LAB">
             </div>
             <div class="field-group">
               <label class="field-label" for="bTagline"><span>Короткий опис на головному екрані</span></label>
-              <textarea class="text-area" id="bTagline" rows="2" maxlength="160"></textarea>
+              <textarea class="text-area" id="bTagline" rows="2" maxlength="160" placeholder="Наприклад: Тюнінг спорткарів, карбон, детейлінг та 3D-підбір кольору"></textarea>
             </div>
             <div class="field-group">
               <label class="field-label" for="bSeoTitle"><span>SEO-заголовок &lt;title&gt;</span><span class="char-counter" id="bTitleCount"></span></label>
@@ -1595,7 +1629,7 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
             </div>
             <div class="field-group">
               <label class="field-label" for="bContact"><span>Контакти у футері сайту</span></label>
-              <input class="text-input" id="bContact" type="text" maxlength="90">
+              <input class="text-input" id="bContact" type="text" maxlength="90" placeholder="Наприклад: Київ, Автопарк · @ignite_customs">
             </div>
 
             <div class="snippet-card" style="margin-top:12px">
@@ -2565,12 +2599,66 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
   ];
 
   const AUDIT_FIXES = [
-    { id: 'nav',      label: 'Повернути зрозуміле меню (3–5 пунктів)', tag: 'Ергономіка' },
-    { id: 'img',      label: 'Замінити «фото_вайбер.jpg» на mustang.jpg + alt', tag: '404 + SEO' },
-    { id: 'h1',       label: 'Додати чіткий H1 з назвою студії', tag: 'Структура' },
-    { id: 'contrast', label: 'Підняти контраст тексту до WCAG >= 4.5:1', tag: 'Доступність' },
-    { id: 'seo',      label: 'Прописати <title> і <meta description>', tag: 'Google SEO' },
-    { id: 'og',       label: 'Налаштувати Open Graph для Telegram + кнопку дії', tag: 'Просування' }
+    {
+      id: 'nav',
+      label: 'Повернути зрозуміле меню навігації',
+      tag: 'Ергономіка',
+      q: 'Яке меню найкраще для автостудії?',
+      opts: [
+        { txt: '4 чіткі пункти: Головна · 3D-гараж · Проєкти · Запис', ok: true },
+        { txt: '14 дрібних пунктів у два ряди, щоб умістити все', ok: false }
+      ]
+    },
+    {
+      id: 'img',
+      label: 'Полагодити бите фото «изображение_viber.jpg»',
+      tag: '404 + SEO',
+      q: 'Як правильно підключити фото Mustang для GitHub Pages?',
+      opts: [
+        { txt: 'mustang-cobalt-gt.jpg + alt="Спорткар Mustang GT"', ok: true },
+        { txt: 'Фото авто (нове) 1.JPG без alt', ok: false }
+      ]
+    },
+    {
+      id: 'h1',
+      label: 'Додати головний заголовок H1',
+      tag: 'Структура',
+      q: 'Скільки тегів <h1> має бути на головній сторінці?',
+      opts: [
+        { txt: 'Один <h1> з назвою студії та суттю послуг', ok: true },
+        { txt: 'П’ять <h1> — по одному на кожну кнопку', ok: false }
+      ]
+    },
+    {
+      id: 'contrast',
+      label: 'Підняти контраст тексту (WCAG)',
+      tag: 'Доступність',
+      q: 'Який мінімальний контраст тексту радить стандарт WCAG?',
+      opts: [
+        { txt: 'Не нижче 4.5 : 1 (чіткий текст без напруги очей)', ok: true },
+        { txt: '1.5 : 1 (світло-сірий текст на білому фоні)', ok: false }
+      ]
+    },
+    {
+      id: 'seo',
+      label: 'Прописати <title> і <meta description>',
+      tag: 'Google SEO',
+      q: 'Якої довжини має бути <title>, щоб Google його не обрізав?',
+      opts: [
+        { txt: 'До 65 символів із ключовим словом «тюнінг авто»', ok: true },
+        { txt: 'Понад 200 символів зі списком усіх марок машин', ok: false }
+      ]
+    },
+    {
+      id: 'og',
+      label: 'Налаштувати Open Graph + кнопку запису',
+      tag: 'Просування',
+      q: 'Що дасть тег og:image, коли скинеш сайт у Telegram?',
+      opts: [
+        { txt: 'Красиву картку з фото авто й назвою студії', ok: true },
+        { txt: 'Автоматично додасть сайт на 1-ше місце в Google', ok: false }
+      ]
+    }
   ];
 
   const SORT_CARDS = [
@@ -2603,6 +2691,12 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
       stmt: 'Для просування сайту достатньо лише один раз написати код, а заголовки Google та соцмережі не важливі.',
       answer: false,
       explain: 'Міф. Без <title>, опису, Open Graph та посилань у соцмережах про сайт майже ніхто не дізнається.'
+    },
+    {
+      id: 'm4',
+      stmt: 'Якщо залити на сайт 10 фото авто по 12 МБ кожне без стиснення, сайт довго вантажитиметься і втратить позиції в Google.',
+      answer: true,
+      explain: 'Правда. Швидкість завантаження впливає на SEO — тому фото спорткарів стискають у легкий JPEG/WebP 16:9.'
     }
   ];
 
@@ -2675,36 +2769,40 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
   function renderCodePuzzle() {
     const bank = document.getElementById('codeBank');
     if (!bank) return;
+    const nextItem = CODE_PUZZLE.find(i => !codeDone[i.slot]);
     CODE_PUZZLE.forEach(item => {
       const el = document.getElementById(`slot-${item.slot}`);
       if (!el) return;
+      el.classList.remove('active-slot');
       if (codeDone[item.slot]) {
         el.textContent = item.label;
         el.classList.add('filled');
       } else {
-        el.textContent = `[ Обери тег: ${item.hint} ]`;
+        el.textContent = `[ ${item.hint} ]`;
         el.classList.remove('filled');
+        if (nextItem && nextItem.slot === item.slot) el.classList.add('active-slot');
       }
     });
     const remaining = CODE_PUZZLE.filter(i => !codeDone[i.slot]);
     if (remaining.length === 0) {
-      bank.innerHTML = '<span style="color:var(--ok);font-weight:700">Код автосайту зібрано правильно!</span>';
+      bank.innerHTML = '<span style="color:var(--ok);font-weight:700">Супер! Усі 4 рядки коду автосайту на своїх місцях.</span>';
     } else {
-      bank.innerHTML = shuffle(remaining).map(i =>
-        `<button type="button" class="btn-secondary" data-code="${i.slot}" style="font-family:var(--font-mono);font-size:12px">${escapeHtml(i.label)}</button>`
-      ).join('');
+      bank.innerHTML = `<div style="width:100%;font-size:13px;font-weight:700;color:var(--accent);margin-bottom:4px">Підбери тег для підсвіченого рядка: ${escapeHtml(nextItem.hint)}</div>` +
+        shuffle(remaining).map(i =>
+          `<button type="button" class="btn-secondary" data-code="${i.slot}" style="font-family:var(--font-mono);font-size:12px">${escapeHtml(i.label)}</button>`
+        ).join('');
     }
   }
 
   const WHEEL_QUESTIONS = [
-    { label: 'HTML-форми', q: 'Який тег створює поле введення імені у формі запису на тюнінг?', opts: ['<input type="text">', '<img>', '<style>'], ans: 0 },
-    { label: 'CSS-сітка',  q: 'Яка властивість CSS вирівнює картки авто в акуратні колонки?', opts: ['display: grid', 'font-weight: bold', 'color: red'], ans: 0 },
-    { label: 'Адаптив',    q: 'Що допомагає сайту перебудовуватись під екран смартфона?', opts: ['@media (max-width: 768px)', '<br>', 'alt="..."'], ans: 0 },
-    { label: 'Файли 16:9', q: 'Яка назва файлу фото правильна для публікації сайту?', opts: ['bugatti-gt.jpg', 'Фото авто (1).jpg', 'моя машина!.png'], ans: 0 },
-    { label: 'WCAG',       q: 'Який мінімальний контраст тексту радять стандарти доступності?', opts: ['4.5 : 1', '1.1 : 1', '0.5 : 1'], ans: 0 },
-    { label: 'SEO title',  q: 'Де користувач бачить текст із тегу <title>?', opts: ['На вкладці браузера та в Google', 'Тільки в коді CSS', 'Лише на принтері'], ans: 0 },
-    { label: 'Open Graph', q: 'Для чого сайту метатеги og:title та og:image?', opts: ['Гарне прев’ю в Telegram та соцмережах', 'Прискорення двигуна авто', 'Зміна шрифту в Word'], ans: 0 },
-    { label: 'SQLite / API', q: 'Де в проєкті IGNITE CUSTOMS зберігаються заявки клієнтів?', opts: ['У базі даних SQLite (bookings.db)', 'У назві картинки', 'У тезі <h1>'], ans: 0 }
+    { label: 'HTML-форми', q: 'Який тег створює текстове поле для введення імені у формі запису на тюнінг?', opts: ['<input type="text">', '<label>', '<button>'], ans: 0 },
+    { label: 'CSS-сітка',  q: 'Яка властивість CSS вирівнює картки авто в акуратні колонки на сторінці?', opts: ['display: grid', 'position: fixed', 'text-align: center'], ans: 0 },
+    { label: 'Адаптив',    q: 'Яке правило CSS перебудовує макет сайту під вузький екран смартфона?', opts: ['@media (max-width: 768px)', '@keyframes slide', 'z-index: 100'], ans: 0 },
+    { label: 'Файли 16:9', q: 'Яка назва файлу фото НЕ дасть помилку 404 після публікації на GitHub Pages?', opts: ['bugatti-gt.jpg', 'Фото авто (1).jpg', 'Bugatti #1!.png'], ans: 0 },
+    { label: 'WCAG',       q: 'Який мінімальний коефіцієнт контрасту тексту радить стандарт WCAG AA?', opts: ['4.5 : 1', '2.0 : 1', '1.2 : 1'], ans: 0 },
+    { label: 'SEO title',  q: 'Де користувач найчастіше бачить текст із метатегу <title>?', opts: ['На вкладці браузера та заголовком у Google', 'Всередині кнопки на сайті', 'Тільки в атрибуті alt картинки'], ans: 0 },
+    { label: 'Open Graph', q: 'Який тег відповідає за картинку-прев’ю, коли кидаєш посилання в Telegram?', opts: ['og:image', 'sitemap.xml', 'meta description'], ans: 0 },
+    { label: 'SQLite / API', q: 'Де в бекенді проєкту IGNITE CUSTOMS зберігаються заявки клієнтів?', opts: ['У базі даних SQLite (bookings.db)', 'У файлі стилів style.css', 'У тезі <title>'], ans: 0 }
   ];
 
   const HINTS = {
@@ -2776,13 +2874,13 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     mythsDone: [],   // cardId
     wheelSolved: [], // question index
     builder: {
-      siteName: 'IGNITE CUSTOMS',
-      tagline: 'Тюнінг спорткарів, детейлінг та індивідуальний стайлінг у твоєму місті',
-      heroCar: 'hero-mustang-orange',
-      gallery: ['bugatti-ice-fire'],
+      siteName: '',
+      tagline: '',
+      heroCar: '',
+      gallery: [],
       seoTitle: '',
       seoDesc: '',
-      contact: 'Київ, Автопарк · @ignite_customs'
+      contact: ''
     },
     studentName: ''
   };
@@ -2811,6 +2909,7 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
   let studio3D = null;
   let rightOrder = shuffle(MATCH_PAIRS.map(p => p.id));
   let selectedLeft = null;
+  let openAuditId = null;
   let currentSortQueue = [];
   let wheelAngle = 0;
   let wheelSpinning = false;
@@ -2849,12 +2948,13 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     const b = state.builder;
     const tLen = (b.seoTitle || '').trim().length;
     const dLen = (b.seoDesc || '').trim().length;
+    const hasAnyBuilderInput = (b.siteName || '').trim().length > 0 || (b.tagline || '').trim().length > 0 || !!b.heroCar;
     return [
       { label: 'Назва автостудії (H1)', ok: (b.siteName || '').trim().length >= 3 },
       { label: 'Опис послуг у Hero', ok: (b.tagline || '').trim().length >= 15 },
       { label: 'Обрано головне авто', ok: !!b.heroCar },
       { label: '3 авто в галереї (car_site)', ok: (b.gallery || []).length >= 3 },
-      { label: 'Контраст WCAG >= 4.5:1', ok: true },
+      { label: 'Контраст WCAG >= 4.5:1', ok: hasAnyBuilderInput },
       { label: 'Контакти у футері', ok: (b.contact || '').trim().length >= 6 },
       { label: 'SEO <title> (10–65 симв.)', ok: tLen >= 10 && tLen <= 65 },
       { label: 'Meta description (30–160)', ok: dLen >= 30 && dLen <= 160 }
@@ -2903,11 +3003,11 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     // Update live assembling website header & hero copy
     const liveNav = document.getElementById('liveSiteNav');
     liveNav.classList.toggle('skeleton', prog.p1 < 2);
-    document.getElementById('liveLogoText').textContent = state.builder.siteName || 'IGNITE CUSTOMS';
-    document.getElementById('liveHeroH1').textContent = state.builder.siteName || 'IGNITE CUSTOMS';
-    document.getElementById('liveHeroDesc').textContent = state.builder.tagline;
+    document.getElementById('liveLogoText').textContent = state.builder.siteName.trim() || 'IGNITE CUSTOMS';
+    document.getElementById('liveHeroH1').textContent = state.builder.siteName.trim() || 'IGNITE CUSTOMS';
+    document.getElementById('liveHeroDesc').textContent = state.builder.tagline.trim() || 'Тюнінг спорткарів, детейлінг та індивідуальний стайлінг у твоєму місті';
     document.getElementById('liveUrlText').textContent =
-      (state.builder.siteName || 'ignite-customs').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.github.io';
+      (state.builder.siteName.trim() || 'ignite-customs').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.github.io';
 
     const stageNames = [
       'Етап 0: Голий кузов (ґрунт)',
@@ -3021,9 +3121,19 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     const list = document.getElementById('auditFixList');
     list.innerHTML = AUDIT_FIXES.map(f => {
       const ok = state.auditFixed.includes(f.id);
-      return `<div class="fix-row ${ok ? 'fixed' : ''}" data-fix="${f.id}" role="button" tabindex="0">
-        <div><strong>${escapeHtml(f.label)}</strong><div style="font-size:12px;color:var(--ink-muted)">${escapeHtml(f.tag)}</div></div>
-        <span class="fix-badge">${ok ? 'Виправлено' : 'Помилка'}</span>
+      const isOpen = openAuditId === f.id && !ok;
+      const optsHtml = isOpen
+        ? `<div class="fix-choice-box">
+            <div style="font-size:12.5px;font-weight:700;color:var(--blue)">${escapeHtml(f.q)}</div>
+            ${shuffle(f.opts).map(o => `<button type="button" class="fix-choice-btn" data-fix-id="${f.id}" data-fix-ok="${o.ok ? '1' : '0'}">${escapeHtml(o.txt)}</button>`).join('')}
+          </div>`
+        : '';
+      return `<div>
+        <div class="fix-row ${ok ? 'fixed' : ''}" data-fix="${f.id}" role="button" tabindex="0">
+          <div><strong>${escapeHtml(f.label)}</strong><div style="font-size:12px;color:var(--ink-muted)">${escapeHtml(f.tag)}</div></div>
+          <span class="fix-badge">${ok ? 'Виправлено' : (isOpen ? 'Обери рішення' : 'Полагодити')}</span>
+        </div>
+        ${optsHtml}
       </div>`;
     }).join('');
 
@@ -3074,7 +3184,7 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     const deck = document.getElementById('sortDeck');
     if (currentSortQueue.length === 0) {
       deck.innerHTML = `<div class="sort-card-text" style="color:var(--ok)">Усі 9 карток розкладено по гаражах</div>
-        <div class="sort-card-hint">Тепер переверни три картки «Правда чи Міф» нижче.</div>`;
+        <div class="sort-card-hint">Тепер збери код нижче й переверни чотири картки «Правда чи Міф».</div>`;
     } else {
       const c = currentSortQueue[0];
       deck.innerHTML = `<div style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted)">Картка ${SORT_CARDS.length - currentSortQueue.length + 1} з ${SORT_CARDS.length}</div>
@@ -3278,14 +3388,19 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     const b = state.builder;
     const photos = window.CAR_PHOTOS || [];
     const paintObj = window.IGNITE_PAINTS[state.paint] || window.IGNITE_PAINTS.red;
+    const siteName = b.siteName.trim() || 'IGNITE CUSTOMS';
+    const tagline = b.tagline.trim() || 'Тюнінг спорткарів та 3D-стайлінг';
+    const contact = b.contact.trim() || 'Київ, Автопарк · @ignite_customs';
+    const seoTitle = b.seoTitle.trim() || 'IGNITE CUSTOMS — Тюнінг авто та 3D-стайлінг';
     const heroPhoto = photos.find(c => c.id === b.heroCar) || photos[0];
-    const galPhotos = b.gallery.map(id => photos.find(c => c.id === id)).filter(Boolean);
+    let galPhotos = b.gallery.map(id => photos.find(c => c.id === id)).filter(Boolean);
+    if (galPhotos.length === 0) galPhotos = photos.slice(0, 3);
 
     document.getElementById('fsSiteBody').innerHTML = `
       <div style="background:#14161b;color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div style="font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px">
           <span style="width:12px;height:12px;background:${paintObj.css};border-radius:2px;display:inline-block"></span>
-          ${escapeHtml(b.siteName)}
+          ${escapeHtml(siteName)}
         </div>
         <div style="display:flex;gap:16px;font-size:13px;color:#cfd5e2">
           <span>3D-шоурум</span><span>Проєкти</span><span>Запис</span>
@@ -3295,8 +3410,8 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
       <div style="position:relative;background:#111318;color:#fff;padding:34px 24px;display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center">
         <div>
           <div style="font-family:var(--font-mono);font-size:12px;color:#e6ebf5;margin-bottom:6px;display:inline-flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:${paintObj.css};display:inline-block"></span>Фірмовий колір 3D-студії: ${escapeHtml(paintObj.name)}</div>
-          <h1 style="margin:0 0 10px;font-size:32px;line-height:1.15">${escapeHtml(b.siteName)}</h1>
-          <p style="margin:0 0 18px;color:#c2c9d6;font-size:15px">${escapeHtml(b.tagline)}</p>
+          <h1 style="margin:0 0 10px;font-size:32px;line-height:1.15">${escapeHtml(siteName)}</h1>
+          <p style="margin:0 0 18px;color:#c2c9d6;font-size:15px">${escapeHtml(tagline)}</p>
           <span style="display:inline-block;padding:10px 18px;border-radius:6px;background:${paintObj.css};color:#fff;font-weight:700;font-size:14px">Записатися на тюнінг</span>
         </div>
         <div>
@@ -3312,8 +3427,8 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
           </div>`).join('')}
         </div>
         <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--ink-muted)">
-          <span>${escapeHtml(b.contact)}</span>
-          <span style="font-family:var(--font-mono)">SEO: ${escapeHtml(b.seoTitle)}</span>
+          <span>${escapeHtml(contact)}</span>
+          <span style="font-family:var(--font-mono)">SEO: ${escapeHtml(seoTitle)}</span>
         </div>
       </div>`;
 
@@ -3489,17 +3604,33 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     // Wordwall 1
     document.getElementById('matchArea').addEventListener('click', handleMatchClick);
 
-    // Audit PR 6
+    // Audit PR 6 (2-choice diagnostic fix)
     document.getElementById('auditFixList').addEventListener('click', e => {
+      const choice = e.target.closest('.fix-choice-btn');
+      if (choice) {
+        const id = choice.dataset.fixId;
+        if (choice.dataset.fixOk === '1') {
+          if (!state.auditFixed.includes(id)) state.auditFixed.push(id);
+          openAuditId = null;
+          sfx.ok();
+          setMentor('Точно! Помилку виправлено — подивись, як оновився сайт справа.');
+          renderAudit();
+          updateGlobalUI(true);
+        } else {
+          choice.classList.add('wrong');
+          sfx.err();
+          setMentor('Це не виправить проблему — спробуй інший варіант рішення.');
+          setTimeout(() => choice.classList.remove('wrong'), 380);
+        }
+        return;
+      }
       const row = e.target.closest('.fix-row');
       if (!row) return;
       const id = row.dataset.fix;
-      if (!state.auditFixed.includes(id)) {
-        state.auditFixed.push(id);
-        sfx.ok();
-        renderAudit();
-        updateGlobalUI(true);
-      }
+      if (state.auditFixed.includes(id)) return;
+      openAuditId = (openAuditId === id) ? null : id;
+      sfx.click();
+      renderAudit();
     });
     document.getElementById('btnAuditSite').onclick = () => { state.auditView = 'site'; renderAudit(); };
     document.getElementById('btnAuditSeo').onclick = () => { state.auditView = 'seo'; renderAudit(); };
@@ -3644,15 +3775,25 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
       });
     }
 
-    // Code Puzzle click handler
+    // Code Puzzle click handler (validates against the active highlighted slot)
     const cBank = document.getElementById('codeBank');
     if (cBank) {
       cBank.addEventListener('click', e => {
         const btn = e.target.closest('button[data-code]');
         if (!btn) return;
-        codeDone[btn.dataset.code] = true;
-        sfx.ok();
-        renderCodePuzzle();
+        const nextItem = CODE_PUZZLE.find(i => !codeDone[i.slot]);
+        if (!nextItem) return;
+        if (btn.dataset.code === nextItem.slot) {
+          codeDone[nextItem.slot] = true;
+          sfx.ok();
+          setMentor(`Правильно! Рядок «${nextItem.hint}» став на своє місце в коді.`);
+          renderCodePuzzle();
+        } else {
+          btn.classList.add('wrong');
+          sfx.err();
+          setMentor(`Не той тег. Зараз шукаємо рядок для: ${nextItem.hint}.`);
+          setTimeout(() => btn.classList.remove('wrong'), 380);
+        }
       });
     }
 
