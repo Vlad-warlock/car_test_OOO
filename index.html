@@ -355,6 +355,39 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
 .paint-swatch.active { border-color: var(--ink); transform: scale(1.14); }
 .studio-stage.night .paint-swatch.active { border-color: #ffffff; }
 
+.tuning-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tune-btn {
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease), background 0.16s, border-color 0.16s, color 0.16s;
+}
+.tune-btn:hover { border-color: var(--ink); transform: translateY(-1px); }
+.tune-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.studio-stage.night .tune-btn {
+  background: #1a1f2b;
+  border-color: #30384a;
+  color: #e4e9f2;
+}
+.studio-stage.night .tune-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 /* Assembly Tachometer Strip */
 .assembly-strip {
   padding: 10px 18px;
@@ -1043,8 +1076,18 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
             <div class="paint-bar" id="paintBar"></div>
           </div>
 
+          <div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px">Тюнінг 3D-авто (клікай, щоб приміряти або зняти):</div>
+            <div class="tuning-bar" id="tuningBar">
+              <button type="button" class="tune-btn" data-tune="aero">Карбон + LED</button>
+              <button type="button" class="tune-btn" data-tune="wing">GT-спойлер + Диски</button>
+              <button type="button" class="tune-btn" data-tune="neon">Неон + Смуги</button>
+              <button type="button" class="tune-btn" data-tune="all">Повний тюнінг</button>
+            </div>
+          </div>
+
           <div class="studio-note">
-            Виконуй завдання нижче: кожен пройдений етап ставить нові деталі на 3D-спорткар і добудовує твій сайт.
+            Проходь етапи нижче або одразу тестуй тюнінг і колір на 3D-машині.
           </div>
         </div>
       </div>
@@ -1355,7 +1398,13 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
       this.lightsOn = true;
       this.reducedMotion = false;
       this.paintKey = 'red';
+      this.paintChosen = true; // Always show selected paint instead of reverting to primer
       this.stage = 0; // 0..5
+      this.tuning = {
+        aero: false,   // Carbon hood, splitter & LED optics
+        wing: false,   // GT rear wing, quad exhaust & 5-spoke sport rims
+        neon: false    // Underglow neon & racing stripes
+      };
 
       // Orbit state
       this.theta = CAM_PRESETS.studio.theta;
@@ -1865,70 +1914,84 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
       this.stage = Math.max(0, Math.min(5, stageNum));
       if (this.fallback) return;
 
-      // Stage 1+: Apply metallic paint instead of gray primer
-      const bodyMat = this.stage >= 1 ? this.paintMat : this.primerMat;
-      this.mainBodyMesh.material = bodyMat;
-      (this.parts.fenders || []).forEach(f => { f.material = bodyMat; });
+      // Unlock tuning kits automatically as stages complete (never force-disable manual toggles)
+      if (this.stage >= 1) this.paintChosen = true;
+      if (this.stage >= 2 && !this.tuning.aero) this.setTuning('aero', true, animate && prev < 2);
+      if (this.stage >= 3 && !this.tuning.wing) this.setTuning('wing', true, animate && prev < 3);
+      if (this.stage >= 4 && !this.tuning.neon) this.setTuning('neon', true, animate && prev < 4);
+
+      this._syncVisualParts();
       if (animate && prev < 1 && this.stage >= 1) {
         this.bounceVel = -0.018;
       }
+    }
 
-      // Stage 2+: Carbon hood, splitter & LED optics
-      const showOptics = this.stage >= 2;
-      this.parts.aeroOptics.visible = showOptics;
-      if (animate && prev < 2 && showOptics) {
-        this._triggerDrop(this.parts.aeroOptics, 1.6);
-        this.setCamera('front');
+    setTuning(partKey, enabled, animate = true) {
+      if (!(partKey in this.tuning)) return;
+      const wasOn = this.tuning[partKey];
+      this.tuning[partKey] = !!enabled;
+      if (this.fallback) return;
+
+      this._syncVisualParts();
+      if (animate && !wasOn && this.tuning[partKey]) {
+        if (partKey === 'aero') {
+          this._triggerDrop(this.parts.aeroOptics, 1.6);
+          this.setCamera('front');
+        } else if (partKey === 'wing') {
+          this._triggerDrop(this.parts.gtWing, 1.9);
+          this.setCamera('rear');
+        } else if (partKey === 'neon') {
+          this._triggerDrop(this.parts.neonKit, -0.5);
+          this.setCamera('studio');
+        }
+      } else if (wasOn !== this.tuning[partKey]) {
+        this.bounceVel = -0.014;
       }
+    }
 
-      // Stage 3+: Sport 5-spoke alloys & GT rear wing
-      const showWing = this.stage >= 3;
-      this.parts.gtWing.visible = showWing;
-      this.parts.sportRims.forEach(r => { r.visible = showWing; });
-      if (animate && prev < 3 && showWing) {
-        this._triggerDrop(this.parts.gtWing, 1.9);
-        this.setCamera('rear');
-      }
+    _syncVisualParts() {
+      const bodyMat = (this.paintChosen || this.stage >= 1) ? this.paintMat : this.primerMat;
+      this.mainBodyMesh.material = bodyMat;
+      (this.parts.fenders || []).forEach(f => { f.material = bodyMat; });
 
-      // Stage 4+: Neon underglow & racing stripes
-      const showNeon = this.stage >= 4;
-      this.parts.neonKit.visible = showNeon;
+      this.parts.aeroOptics.visible = this.tuning.aero;
+      this.parts.gtWing.visible = this.tuning.wing;
+      this.parts.sportRims.forEach(r => { r.visible = this.tuning.wing; });
+      this.parts.neonKit.visible = this.tuning.neon;
       this._updateLights();
-      if (animate && prev < 4 && showNeon) {
-        this._triggerDrop(this.parts.neonKit, -0.5);
-        this.setCamera('studio');
-      }
     }
 
     replayAssembly() {
       if (this.fallback) return;
-      const target = Math.max(this.stage, 1);
+      if (!this.tuning.aero && !this.tuning.wing && !this.tuning.neon) {
+        this.setTuning('aero', true, true);
+        this.setTuning('wing', true, true);
+        this.setTuning('neon', true, true);
+        return 4;
+      }
       if (this.parts.aeroOptics.visible) this._triggerDrop(this.parts.aeroOptics, 1.5);
       if (this.parts.gtWing.visible) this._triggerDrop(this.parts.gtWing, 1.9);
       if (this.parts.neonKit.visible) this._triggerDrop(this.parts.neonKit, -0.4);
       this.bounceVel = -0.025;
       this.setCamera('studio');
-      return target;
+      return Math.max(this.stage, 1);
     }
 
     setPaint(key) {
       if (!PAINTS[key]) return;
       this.paintKey = key;
+      this.paintChosen = true;
       if (this.fallback) return;
       const p = PAINTS[key];
       this.paintMat.color.setHex(p.hex);
       this.paintMat.metalness = p.metal;
       this.paintMat.roughness = p.rough;
+      this.paintMat.needsUpdate = true;
       this.ringMat.color.setHex(p.hex);
-      // Match neon subtly to paint or electric cyan
       const neonHex = key === 'red' ? 0xff4518 : key === 'yellow' ? 0xffc400 : key === 'emerald' ? 0x10e58c : 0x00c8ff;
       this.neonMat.color.setHex(neonHex);
       this.underLight.color.setHex(neonHex);
-      if (this.stage === 0) {
-        // Preview paint even on stage 0 if user explicitly clicks a swatch
-        this.mainBodyMesh.material = this.paintMat;
-        (this.parts.fenders || []).forEach(f => { f.material = this.paintMat; });
-      }
+      this._syncVisualParts();
       this.bounceVel = -0.012;
     }
 
@@ -1992,12 +2055,12 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     }
 
     _updateLights() {
-      const on = this.lightsOn && this.stage >= 2;
+      const on = this.lightsOn && this.tuning.aero;
       this.headlightMat.emissiveIntensity = on ? (this.nightMode ? 3.2 : 1.5) : 0.05;
       this.taillightMat.emissiveIntensity = on ? (this.nightMode ? 2.8 : 1.2) : 0.05;
       this.beamMat.opacity = (on && this.nightMode) ? 0.14 : 0;
 
-      const neonActive = this.stage >= 4 && this.lightsOn;
+      const neonActive = this.tuning.neon && this.lightsOn;
       this.underLight.intensity = neonActive ? (this.nightMode ? 2.4 : 0.45) : 0;
     }
 
@@ -2241,6 +2304,7 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     calmMode: false,
     nightMode: false,
     paint: 'red',
+    tuning: { aero: false, wing: false, neon: false },
     matched: [],
     auditFixed: [],
     auditView: 'site',
@@ -2267,6 +2331,7 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
       return {
         ...structuredClone(defaultState),
         ...parsed,
+        tuning: { ...defaultState.tuning, ...(parsed.tuning || {}) },
         builder: { ...defaultState.builder, ...(parsed.builder || {}) }
       };
     } catch (_) {
@@ -2332,6 +2397,18 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     ];
   }
 
+  function syncTuningButtons() {
+    const t = studio3D ? studio3D.tuning : state.tuning;
+    document.querySelectorAll('#tuningBar .tune-btn').forEach(btn => {
+      const k = btn.dataset.tune;
+      if (k === 'all') {
+        btn.classList.toggle('active', !!(t.aero && t.wing && t.neon));
+      } else {
+        btn.classList.toggle('active', !!t[k]);
+      }
+    });
+  }
+
   function updateGlobalUI(allowCelebrate = true) {
     const prog = computeProgress();
 
@@ -2343,6 +2420,8 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     if (studio3D) {
       const upgraded = prog.stage > prevUnlockedStage;
       studio3D.setStage(prog.stage, allowCelebrate && upgraded);
+      state.tuning = { ...studio3D.tuning };
+      syncTuningButtons();
       if (allowCelebrate && upgraded) {
         sfx.unlock();
         if (prog.stage === 5) launchConfetti();
@@ -2825,7 +2904,30 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
     document.getElementById('studioStage').classList.toggle('night', state.nightMode);
     studio3D.setNightMode(state.nightMode);
     studio3D.setPaint(state.paint);
+    studio3D.setTuning('aero', state.tuning.aero, false);
+    studio3D.setTuning('wing', state.tuning.wing, false);
+    studio3D.setTuning('neon', state.tuning.neon, false);
     studio3D.setReducedMotion(state.calmMode);
+
+    document.getElementById('tuningBar').addEventListener('click', e => {
+      const btn = e.target.closest('.tune-btn');
+      if (!btn || !studio3D) return;
+      const k = btn.dataset.tune;
+      if (k === 'all') {
+        const turnOn = !(studio3D.tuning.aero && studio3D.tuning.wing && studio3D.tuning.neon);
+        studio3D.setTuning('aero', turnOn, true);
+        studio3D.setTuning('wing', turnOn, true);
+        studio3D.setTuning('neon', turnOn, true);
+        if (turnOn) studio3D.setCamera('studio');
+      } else {
+        studio3D.setTuning(k, !studio3D.tuning[k], true);
+      }
+      state.tuning = { ...studio3D.tuning };
+      syncTuningButtons();
+      sfx.unlock();
+      saveState();
+    });
+    syncTuningButtons();
 
     // Render Paint Swatches
     const pBar = document.getElementById('paintBar');
