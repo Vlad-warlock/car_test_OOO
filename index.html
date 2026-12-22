@@ -1200,6 +1200,7 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
         <button type="button" class="ctrl-btn" id="btnLarge">Великі кнопки</button>
         <button type="button" class="ctrl-btn" id="btnCalm">Спокійний режим</button>
         <button type="button" class="ctrl-btn" id="btnSound">Звук: увімк.</button>
+        <button type="button" class="ctrl-btn" id="btnReset" title="Почати урок спочатку">Скинути прогрес</button>
       </div>
     </div>
   </header>
@@ -1407,16 +1408,16 @@ body.calm-mode *, body.calm-mode *::before, body.calm-mode *::after {
       </details>
 
       <div class="card">
-        <h2>Відео-пауза · Що таке SEO та базова оптимізація сайту</h2>
-        <p class="card-lead">Подивіться разом коротке відео українською (можна зупиняти на ключових моментах), а потім обговоріть 2 запитання справа.</p>
+        <h2>Відео-пауза (6 хв) · Що таке SEO простими словами</h2>
+        <p class="card-lead">Коротке відео українською (6:23 — можна зупиняти на головних моментах), а потім обговоріть 2 запитання справа.</p>
         <div class="video-layout">
           <div>
             <div class="video-frame-wrap">
-              <iframe src="https://www.youtube.com/embed/Yi9fiWc33tg?rel=0" title="Що таке SEO та елементи базової оптимізації сайту" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <iframe src="https://www.youtube.com/embed/HWdxaAgVuV0?rel=0" title="SEO · Заняття 1 · Що таке SEO" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12.5px">
-              <a href="https://www.youtube.com/watch?v=Yi9fiWc33tg" target="_blank" rel="noopener" class="ctrl-btn" style="text-decoration:none">Відкрити відео на YouTube</a>
-              <a href="https://www.youtube.com/watch?v=-KHnC_ineGI" target="_blank" rel="noopener" class="ctrl-btn" style="text-decoration:none">Запасне відео (урок 10 кл., С. Лутай)</a>
+              <a href="https://www.youtube.com/watch?v=HWdxaAgVuV0" target="_blank" rel="noopener" class="ctrl-btn" style="text-decoration:none">Відкрити на YouTube (6:23)</a>
+              <a href="https://www.youtube.com/watch?v=-KHnC_ineGI" target="_blank" rel="noopener" class="ctrl-btn" style="text-decoration:none">Шкільний урок 10 кл. (6:54)</a>
             </div>
           </div>
           <div>
@@ -3457,6 +3458,27 @@ window.CAR_PHOTOS = [{"id": "hero-mustang-orange", "title": "Mustang GT Orange",
       state.sound = !state.sound;
       e.target.textContent = state.sound ? 'Звук: увімк.' : 'Звук: вимк.';
       saveState();
+    };
+
+    let resetArmed = false;
+    let resetTimer = null;
+    document.getElementById('btnReset').onclick = (e) => {
+      const btn = e.currentTarget;
+      if (!resetArmed) {
+        resetArmed = true;
+        btn.textContent = 'Точно скинути?';
+        btn.classList.add('active');
+        sfx.click();
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          resetArmed = false;
+          btn.textContent = 'Скинути прогрес';
+          btn.classList.remove('active');
+        }, 4000);
+        return;
+      }
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      window.location.reload();
     };
 
     // Tabs
